@@ -30,6 +30,7 @@ export default function TenantsView({
   const [form, setForm] = useState({
     room_id: '',
     full_name: '',
+    gender: 'Male',
     nic_or_reg_no: '',
     phone: '',
     check_in_date: new Date().toISOString().substring(0, 10)
@@ -41,16 +42,21 @@ export default function TenantsView({
       return;
     }
 
-    // Find the first room with available capacity
-    const availableRoom = rooms.find((r) => Number(r.vacant_beds) > 0);
-    if (!availableRoom) {
+    const defaultGender = 'Male';
+    // Find the first room with available capacity matching default gender (Boys)
+    const availableRoom = rooms.find((r) => Number(r.vacant_beds) > 0 && r.gender_type === 'Boys') ||
+                          rooms.find((r) => Number(r.vacant_beds) > 0) ||
+                          rooms[0];
+
+    if (!rooms.some((r) => Number(r.vacant_beds) > 0)) {
       notify('All registered rooms are currently at full capacity! Add more rooms or adjust capacity.', 'error');
     }
 
     setEditingTenant(null);
     setForm({
-      room_id: availableRoom ? availableRoom.room_id : rooms[0]?.room_id || '',
+      room_id: availableRoom ? availableRoom.room_id : (rooms[0]?.room_id || ''),
       full_name: '',
+      gender: defaultGender,
       nic_or_reg_no: '',
       phone: '',
       check_in_date: new Date().toISOString().substring(0, 10)
@@ -63,11 +69,41 @@ export default function TenantsView({
     setForm({
       room_id: tenant.room_id,
       full_name: tenant.full_name,
+      gender: tenant.gender || 'Male',
       nic_or_reg_no: tenant.nic_or_reg_no,
       phone: tenant.phone,
       check_in_date: tenant.check_in_date
     });
     setIsModalOpen(true);
+  };
+
+  const handleGenderChange = (newGender) => {
+    const currentRoom = rooms.find((r) => Number(r.room_id) === Number(form.room_id));
+    let newRoomId = form.room_id;
+
+    const isCurrentIncompatible = currentRoom && (
+      (newGender === 'Female' && currentRoom.gender_type === 'Boys') ||
+      (newGender === 'Male' && currentRoom.gender_type === 'Girls')
+    );
+
+    if (isCurrentIncompatible || !currentRoom) {
+      const compatibleRoom = rooms.find((r) => 
+        (newGender === 'Female' ? r.gender_type === 'Girls' : r.gender_type === 'Boys') &&
+        Number(r.vacant_beds) > 0
+      ) || rooms.find((r) => 
+        (newGender === 'Female' ? r.gender_type === 'Girls' : r.gender_type === 'Boys')
+      );
+
+      if (compatibleRoom) {
+        newRoomId = compatibleRoom.room_id;
+      }
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      gender: newGender,
+      room_id: newRoomId
+    }));
   };
 
   const handleSave = async (e) => {
@@ -78,6 +114,19 @@ export default function TenantsView({
     if (!/^0[0-9]{9}$/.test(phoneClean)) {
       notify('Phone number must be a valid 10-digit number (e.g. 0771234567 or 0714567890)', 'error');
       return;
+    }
+
+    // Strict gender vs hostel validation
+    const selectedRoom = rooms.find((r) => Number(r.room_id) === Number(form.room_id));
+    if (selectedRoom) {
+      if (form.gender === 'Female' && selectedRoom.gender_type === 'Boys') {
+        notify('A female tenant cannot be assigned to a Boys hostel room!', 'error');
+        return;
+      }
+      if (form.gender === 'Male' && selectedRoom.gender_type === 'Girls') {
+        notify('A male tenant cannot be assigned to a Girls hostel room!', 'error');
+        return;
+      }
     }
 
     try {
@@ -180,7 +229,12 @@ export default function TenantsView({
               {filteredTenants.map((t) => (
                 <tr key={t.tenant_id}>
                   <td>
-                    <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.full_name}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.full_name}</span>
+                      <span className={`badge badge-gender-${(t.gender || 'male').toLowerCase()}`}>
+                        {t.gender || 'Male'}
+                      </span>
+                    </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                       ID: #{t.tenant_id}
                     </div>
@@ -269,6 +323,38 @@ export default function TenantsView({
                   />
                 </div>
 
+                {/* TENANT GENDER SELECTION (MALE / FEMALE) */}
+                <div className="form-group">
+                  <label>Tenant Gender <span className="required">*</span></label>
+                  <div style={{ display: 'flex', gap: '20px', marginTop: '6px' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 500, color: 'var(--text-primary)' }}>
+                      <input 
+                        type="radio" 
+                        name="tenant_gender" 
+                        value="Male" 
+                        checked={form.gender === 'Male'} 
+                        onChange={() => handleGenderChange('Male')} 
+                        style={{ accentColor: '#059669', cursor: 'pointer', width: '16px', height: '16px' }}
+                      />
+                      <span>Male (Boys Hostel Only)</span>
+                    </label>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 500, color: 'var(--text-primary)' }}>
+                      <input 
+                        type="radio" 
+                        name="tenant_gender" 
+                        value="Female" 
+                        checked={form.gender === 'Female'} 
+                        onChange={() => handleGenderChange('Female')} 
+                        style={{ accentColor: '#059669', cursor: 'pointer', width: '16px', height: '16px' }}
+                      />
+                      <span>Female (Girls Hostel Only)</span>
+                    </label>
+                  </div>
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
+                    Female students cannot rent in Boys hostels; Male students cannot rent in Girls hostels.
+                  </small>
+                </div>
+
                 <div className="form-group">
                   <label>NIC or University Student Reg No <span className="required">*</span></label>
                   <input 
@@ -296,7 +382,7 @@ export default function TenantsView({
                   </small>
                 </div>
 
-                {/* ROOM SELECTION WITH STRICT CAPACITY & DISABLED FULL ROOMS */}
+                {/* ROOM SELECTION WITH STRICT GENDER RESTRICTION & CAPACITY */}
                 <div className="form-group">
                   <label>Assign Boarding Room <span className="required">*</span></label>
                   <select 
@@ -308,24 +394,33 @@ export default function TenantsView({
                     {rooms.map((r) => {
                       const isCurrentTenantRoom = editingTenant && Number(editingTenant.room_id) === Number(r.room_id);
                       const isFull = Number(r.vacant_beds) <= 0 && !isCurrentTenantRoom;
+                      const isGenderMismatch = (form.gender === 'Female' && r.gender_type === 'Boys') ||
+                                               (form.gender === 'Male' && r.gender_type === 'Girls');
+                      const isDisabled = isFull || isGenderMismatch;
+
+                      let statusNote = '';
+                      if (isGenderMismatch) {
+                        statusNote = ` [NOT ALLOWED - ${r.gender_type} Hostel]`;
+                      } else if (isFull) {
+                        statusNote = ` [FULL: ${r.occupied_beds}/${r.capacity} beds taken]`;
+                      } else {
+                        statusNote = ` [${r.vacant_beds} bed(s) available - LKR ${r.monthly_rent}/mo]`;
+                      }
 
                       return (
                         <option 
                           key={r.room_id} 
                           value={r.room_id} 
-                          disabled={isFull}
-                          style={isFull ? { color: '#94a3b8', fontStyle: 'italic' } : {}}
+                          disabled={isDisabled}
+                          style={isDisabled ? { color: '#94a3b8', fontStyle: 'italic' } : {}}
                         >
-                          {r.property_name} — {r.room_number} ({r.gender_type}) 
-                          {isFull 
-                            ? ` [FULL: ${r.occupied_beds}/${r.capacity} beds taken]` 
-                            : ` [${r.vacant_beds} bed(s) available - LKR ${r.monthly_rent}/mo]`}
+                          {r.property_name} — {r.room_number} ({r.gender_type} Only){statusNote}
                         </option>
                       );
                     })}
                   </select>
-                  <small style={{ color: 'var(--accent-emerald-light)', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
-                    Rooms at full capacity are disabled automatically to prevent overbooking.
+                  <small style={{ color: 'var(--text-muted)', fontSize: '0.74rem', marginTop: '4px', display: 'block' }}>
+                    Rooms conflicting with tenant gender or at full capacity cannot be selected.
                   </small>
                 </div>
 

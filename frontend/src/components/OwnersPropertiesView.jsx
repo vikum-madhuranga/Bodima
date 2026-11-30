@@ -215,7 +215,6 @@ export default function OwnersPropertiesView({
                 <option value="All">All Genders</option>
                 <option value="Boys">Boys Only</option>
                 <option value="Girls">Girls Only</option>
-                <option value="Mixed">Mixed</option>
               </select>
             </div>
             <button className="btn btn-primary btn-sm" onClick={handleOpenAddProperty}>
@@ -444,7 +443,6 @@ export default function OwnersPropertiesView({
                   >
                     <option value="Boys">Boys</option>
                     <option value="Girls">Girls</option>
-                    <option value="Mixed">Mixed</option>
                   </select>
                 </div>
 

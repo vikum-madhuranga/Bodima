@@ -571,22 +571,18 @@ tbody tr:hover {
   border: 1px solid #BFDBFE;
 }
 
-.badge-gender-boys {
+.badge-gender-boys,
+.badge-gender-male {
   background: #E0F2FE;
   color: #0369A1;
   border: 1px solid #BAE6FD;
 }
 
-.badge-gender-girls {
+.badge-gender-girls,
+.badge-gender-female {
   background: #FCE7F3;
   color: #BE185D;
   border: 1px solid #FBCFE8;
-}
-
-.badge-gender-mixed {
-  background: #F3E8FF;
-  color: #6B21A8;
-  border: 1px solid #E9D5FF;
 }
 
 .occupancy-badge {

@@ -58,7 +58,7 @@ function handle_get($pdo) {
         $sql .= " AND p.property_id = ?";
         $params[] = $property_id;
     }
-    if ($gender && in_array($gender, ['Boys', 'Girls', 'Mixed'])) {
+    if ($gender && in_array($gender, ['Boys', 'Girls'])) {
         $sql .= " AND p.gender_type = ?";
         $params[] = $gender;
     }
@@ -97,8 +97,8 @@ function handle_post($pdo) {
         send_error('Valid owner_id, property_name, and address are required');
     }
 
-    if (!in_array($gender_type, ['Boys', 'Girls', 'Mixed'])) {
-        send_error('gender_type must be Boys, Girls, or Mixed');
+    if (!in_array($gender_type, ['Boys', 'Girls'])) {
+        send_error('gender_type must be Boys or Girls');
     }
 
     // Verify owner exists
@@ -136,8 +136,8 @@ function handle_put($pdo) {
         send_error('Valid property_id, owner_id, property_name, and address are required');
     }
 
-    if (!in_array($gender_type, ['Boys', 'Girls', 'Mixed'])) {
-        send_error('gender_type must be Boys, Girls, or Mixed');
+    if (!in_array($gender_type, ['Boys', 'Girls'])) {
+        send_error('gender_type must be Boys or Girls');
     }
 
     // Verify property exists

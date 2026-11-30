@@ -41,7 +41,7 @@ CREATE TABLE `properties` (
     `owner_id` INT NOT NULL,
     `property_name` VARCHAR(120) NOT NULL,
     `address` TEXT NOT NULL,
-    `gender_type` ENUM('Boys', 'Girls', 'Mixed') NOT NULL DEFAULT 'Boys',
+    `gender_type` ENUM('Boys', 'Girls') NOT NULL DEFAULT 'Boys',
     `utility_notes` TEXT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT `fk_properties_owner` FOREIGN KEY (`owner_id`) 
@@ -80,6 +80,7 @@ CREATE TABLE `tenants` (
     `tenant_id` INT AUTO_INCREMENT PRIMARY KEY,
     `room_id` INT NOT NULL,
     `full_name` VARCHAR(100) NOT NULL,
+    `gender` ENUM('Male', 'Female') NOT NULL,
     `nic_or_reg_no` VARCHAR(40) NOT NULL,
     `phone` VARCHAR(15) NOT NULL,
     `check_in_date` DATE NOT NULL,
@@ -124,7 +125,7 @@ INSERT INTO `owners` (`owner_id`, `full_name`, `phone`, `nic_number`) VALUES
 INSERT INTO `properties` (`property_id`, `owner_id`, `property_name`, `address`, `gender_type`, `utility_notes`) VALUES
 (1, 1, 'Rajarata Royal Mansion', 'No. 42, Kandy Road, Mihintale', 'Boys', 'High-speed fiber Wi-Fi included. Water bill free. Shared electricity split equally.'),
 (2, 2, 'Sarasavi Villa', 'Lake View Road, Mihintale', 'Girls', 'Separate electricity sub-meters per room. Filtered drinking water & CCTV security.'),
-(3, 3, 'Green Shade Lodge', 'Near Faculty of Applied Sciences, Mihintale', 'Mixed', 'Study desks in each room. Solar hot water showers and bike parking available.');
+(3, 3, 'Green Shade Lodge', 'Near Faculty of Applied Sciences, Mihintale', 'Boys', 'Study desks in each room. Solar hot water showers and bike parking available.');
 
 -- 3. Rooms
 INSERT INTO `rooms` (`room_id`, `property_id`, `room_number`, `capacity`, `monthly_rent`) VALUES
@@ -136,24 +137,24 @@ INSERT INTO `rooms` (`room_id`, `property_id`, `room_number`, `capacity`, `month
 (4, 2, 'Room B-201', 2, 8500.00),
 (5, 2, 'Room B-202', 2, 8500.00),
 (6, 2, 'Room B-203 (Dorm)', 4, 6000.00),
--- Green Shade Lodge (Mixed)
+-- Green Shade Lodge (Boys)
 (7, 3, 'Room C-301', 2, 7000.00),
 (8, 3, 'Room C-302', 3, 6000.00);
 
 -- 4. Tenants
-INSERT INTO `tenants` (`tenant_id`, `room_id`, `full_name`, `nic_or_reg_no`, `phone`, `check_in_date`) VALUES
+INSERT INTO `tenants` (`tenant_id`, `room_id`, `full_name`, `gender`, `nic_or_reg_no`, `phone`, `check_in_date`) VALUES
 -- In Room A-101 (Capacity 2 -> now full: 2/2)
-(1, 1, 'Kasun Wickramasinghe', 'RJT/2022/ICT/012', '0778901234', '2026-01-10'),
-(2, 1, 'Charith Madushanka', 'RJT/2022/ICT/045', '0714567890', '2026-01-15'),
+(1, 1, 'Kasun Wickramasinghe', 'Male', 'RJT/2022/ICT/012', '0778901234', '2026-01-10'),
+(2, 1, 'Charith Madushanka', 'Male', 'RJT/2022/ICT/045', '0714567890', '2026-01-15'),
 -- In Room A-102 (Capacity 3 -> 1/3 occupied)
-(3, 2, 'Nimal Siriwardena', 'RJT/2023/BS/089', '0761122334', '2026-02-01'),
+(3, 2, 'Nimal Siriwardena', 'Male', 'RJT/2023/BS/089', '0761122334', '2026-02-01'),
 -- In Room B-201 (Capacity 2 -> now full: 2/2)
-(4, 4, 'Dinithi Fernando', 'RJT/2022/MGT/102', '0723456781', '2026-01-20'),
-(5, 4, 'Oshadi Senarath', 'RJT/2022/AS/088', '0756789012', '2026-02-05'),
+(4, 4, 'Dinithi Fernando', 'Female', 'RJT/2022/MGT/102', '0723456781', '2026-01-20'),
+(5, 4, 'Oshadi Senarath', 'Female', 'RJT/2022/AS/088', '0756789012', '2026-02-05'),
 -- In Room B-203 (Capacity 4 -> 1/4 occupied)
-(6, 6, 'Thilini Rathnayake', 'RJT/2023/ICT/034', '0701234567', '2026-02-10'),
+(6, 6, 'Thilini Rathnayake', 'Female', 'RJT/2023/ICT/034', '0701234567', '2026-02-10'),
 -- In Room C-301 (Capacity 2 -> 1/2 occupied)
-(7, 7, 'Malith Perera', 'RJT/2021/ICT/078', '0789012345', '2026-01-05');
+(7, 7, 'Malith Perera', 'Male', 'RJT/2021/ICT/078', '0789012345', '2026-01-05');
 
 -- 5. Monthly Payments
 INSERT INTO `monthly_payments` (`payment_id`, `tenant_id`, `billing_month`, `amount_paid`, `payment_date`, `status`) VALUES
