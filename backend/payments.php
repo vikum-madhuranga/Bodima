@@ -114,7 +114,6 @@ function handle_post($pdo) {
         send_error('status must be Paid, Pending, or Partial');
     }
 
-    // Verify tenant exists and fetch expected monthly rent
     $t_stmt = $pdo->prepare("
         SELECT t.tenant_id, r.monthly_rent 
         FROM tenants t 
@@ -171,14 +170,12 @@ function handle_put($pdo) {
         send_error('status must be Paid, Pending, or Partial');
     }
 
-    // Verify payment exists
     $check_stmt = $pdo->prepare("SELECT payment_id FROM monthly_payments WHERE payment_id = ?");
     $check_stmt->execute([$payment_id]);
     if (!$check_stmt->fetch()) {
         send_error('Payment record not found', 404);
     }
 
-    // Verify tenant exists
     $t_stmt = $pdo->prepare("SELECT tenant_id FROM tenants WHERE tenant_id = ?");
     $t_stmt->execute([$tenant_id]);
     if (!$t_stmt->fetch()) {

@@ -1,13 +1,12 @@
 import React from 'react';
-import { 
-  Building2, 
-  DoorOpen, 
-  BedDouble, 
-  DollarSign, 
-  UserPlus, 
-  PlusCircle, 
+import {
+  Building2,
+  DoorOpen,
+  BedDouble,
+  DollarSign,
+  UserPlus,
+  PlusCircle,
   ArrowUpRight,
-  ShieldCheck,
   CheckCircle,
   Clock,
   AlertCircle
@@ -44,7 +43,6 @@ export default function DashboardView({ data, loading, onNavigate, onRefresh }) 
 
   return (
     <div>
-      {/* KPI Cards Grid */}
       <div className="kpi-grid">
         <div className="kpi-card">
           <div className="kpi-icon emerald">
@@ -97,10 +95,8 @@ export default function DashboardView({ data, loading, onNavigate, onRefresh }) 
         </div>
       </div>
 
-      {/* Two Column Section: Property Occupancy & Quick Actions */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px', marginBottom: '28px' }}>
-        
-        {/* Properties Capacity Meter Card */}
+
         <div className="glass-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
             <div>
@@ -137,7 +133,7 @@ export default function DashboardView({ data, loading, onNavigate, onRefresh }) 
                     </div>
 
                     <div className="meter-container">
-                      <div 
+                      <div
                         className={`meter-bar ${isFull ? 'full' : percent > 50 ? 'mid' : 'low'}`}
                         style={{ width: `${percent}%` }}
                       />
@@ -149,55 +145,33 @@ export default function DashboardView({ data, loading, onNavigate, onRefresh }) 
           </div>
         </div>
 
-        {/* Quick Operations & System Highlights */}
-        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>Quick Actions</h3>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '20px' }}>Streamline day-to-day boarding operations</p>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '24px' }}>
-              <button 
-                className="btn btn-primary" 
-                style={{ height: '70px', flexDirection: 'column', gap: '6px' }}
-                onClick={() => onNavigate('tenants')}
-              >
-                <UserPlus size={20} />
-                <span>Register Tenant</span>
-              </button>
+        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column' }}>
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>Quick Actions</h3>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '20px' }}>Streamline day-to-day boarding operations</p>
 
-              <button 
-                className="btn btn-secondary" 
-                style={{ height: '70px', flexDirection: 'column', gap: '6px', background: '#ECFDF5', borderColor: '#A7F3D0', color: '#047857' }}
-                onClick={() => onNavigate('payments')}
-              >
-                <PlusCircle size={20} />
-                <span>Log Rent Payment</span>
-              </button>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, justifyContent: 'center' }}>
+            <button
+              className="btn btn-primary"
+              style={{ width: '100%', height: '84px', flexDirection: 'column', gap: '8px', fontSize: '0.95rem' }}
+              onClick={() => onNavigate('tenants')}
+            >
+              <UserPlus size={22} />
+              <span>Register Tenant</span>
+            </button>
 
-            <div style={{ padding: '18px', background: 'var(--bg-card-subtle)', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                <ShieldCheck size={18} style={{ color: '#059669' }} />
-                <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--text-primary)' }}>Relational Integrity Rules Active</span>
-              </div>
-              <ul style={{ paddingLeft: '20px', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-                <li>Overbooking strictly blocked at backend database & API level.</li>
-                <li>Foreign Key cascade prevention keeps orphan records clean.</li>
-                <li>Prepared Statements active on all REST endpoints.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div style={{ marginTop: '16px', textAlign: 'right' }}>
-            <button className="btn btn-secondary btn-sm" onClick={onRefresh}>
-              Refresh Metrics
+            <button
+              className="btn btn-secondary"
+              style={{ width: '100%', height: '84px', flexDirection: 'column', gap: '8px', fontSize: '0.95rem', background: '#ECFDF5', borderColor: '#A7F3D0', color: '#047857' }}
+              onClick={() => onNavigate('payments')}
+            >
+              <PlusCircle size={22} />
+              <span>Log Rent Payment</span>
             </button>
           </div>
         </div>
 
       </div>
 
-      {/* Recent Rent Payments Table */}
       <div className="glass-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
           <div>

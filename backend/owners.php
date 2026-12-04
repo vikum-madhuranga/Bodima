@@ -68,7 +68,6 @@ function handle_post($pdo) {
         send_error('All fields (full_name, phone, nic_number) are required');
     }
 
-    // Check unique NIC
     $check_stmt = $pdo->prepare("SELECT owner_id FROM owners WHERE nic_number = ?");
     $check_stmt->execute([$nic_number]);
     if ($check_stmt->fetch()) {
@@ -101,14 +100,12 @@ function handle_put($pdo) {
         send_error('Valid owner_id, full_name, phone, and nic_number are required');
     }
 
-    // Check if owner exists
     $stmt = $pdo->prepare("SELECT owner_id FROM owners WHERE owner_id = ?");
     $stmt->execute([$owner_id]);
     if (!$stmt->fetch()) {
         send_error('Owner not found', 404);
     }
 
-    // Check unique NIC conflict with other owners
     $check_stmt = $pdo->prepare("SELECT owner_id FROM owners WHERE nic_number = ? AND owner_id != ?");
     $check_stmt->execute([$nic_number, $owner_id]);
     if ($check_stmt->fetch()) {
@@ -137,7 +134,6 @@ function handle_delete($pdo) {
         send_error('Valid owner ID is required');
     }
 
-    // Check if owner has properties (FK ON DELETE RESTRICT)
     $prop_check = $pdo->prepare("SELECT COUNT(*) AS total FROM properties WHERE owner_id = ?");
     $prop_check->execute([$owner_id]);
     $count = (int)$prop_check->fetchColumn();

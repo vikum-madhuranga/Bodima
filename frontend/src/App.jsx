@@ -15,7 +15,6 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [backendOnline, setBackendOnline] = useState(true);
 
-  // Global Data State
   const [dashboardData, setDashboardData] = useState(null);
   const [owners, setOwners] = useState([]);
   const [properties, setProperties] = useState([]);
@@ -23,17 +22,15 @@ export default function App() {
   const [tenants, setTenants] = useState([]);
   const [payments, setPayments] = useState([]);
 
-  // Toast Notifications
   const [notifications, setNotifications] = useState([]);
 
-  // Confirmation Modal
   const [confirmConfig, setConfirmConfig] = useState({
     isOpen: false,
     title: '',
     message: '',
     confirmText: 'Delete',
     isDanger: true,
-    onConfirm: () => {}
+    onConfirm: () => { }
   });
 
   const notify = (message, type = 'info') => {
@@ -62,7 +59,6 @@ export default function App() {
     });
   };
 
-  // Fetch all initial data from backend
   const loadAllData = useCallback(async () => {
     setLoading(true);
     try {
@@ -99,7 +95,6 @@ export default function App() {
     loadAllData();
   }, [loadAllData]);
 
-  // Tab Title helper
   const getTabTitle = () => {
     switch (activeTab) {
       case 'dashboard':
@@ -121,9 +116,8 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Sidebar Navigation */}
-      <Sidebar 
-        activeTab={activeTab} 
+      <Sidebar
+        activeTab={activeTab}
         setActiveTab={setActiveTab}
         counts={{
           properties: properties.length,
@@ -132,9 +126,7 @@ export default function App() {
         }}
       />
 
-      {/* Main Content Area */}
       <div className="main-wrapper">
-        {/* Topbar */}
         <header className="topbar">
           <div className="topbar-title">
             <h2>{title}</h2>
@@ -142,7 +134,7 @@ export default function App() {
           </div>
 
           <div className="topbar-actions">
-            <button 
+            <button
               className="btn btn-secondary btn-sm"
               onClick={loadAllData}
               title="Refresh all data"
@@ -153,7 +145,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Backend Warning Banner if offline */}
         {!backendOnline && (
           <div style={{
             margin: '20px 32px 0',
@@ -180,11 +171,10 @@ export default function App() {
           </div>
         )}
 
-        {/* Content Body */}
         <main className="content-body">
           {activeTab === 'dashboard' && (
-            <DashboardView 
-              data={dashboardData} 
+            <DashboardView
+              data={dashboardData}
               loading={loading}
               onNavigate={(tab) => setActiveTab(tab)}
               onRefresh={loadAllData}
@@ -192,7 +182,7 @@ export default function App() {
           )}
 
           {activeTab === 'properties' && (
-            <OwnersPropertiesView 
+            <OwnersPropertiesView
               properties={properties}
               owners={owners}
               onRefresh={loadAllData}
@@ -202,7 +192,7 @@ export default function App() {
           )}
 
           {activeTab === 'rooms' && (
-            <RoomsView 
+            <RoomsView
               rooms={rooms}
               properties={properties}
               onRefresh={loadAllData}
@@ -212,7 +202,7 @@ export default function App() {
           )}
 
           {activeTab === 'tenants' && (
-            <TenantsView 
+            <TenantsView
               tenants={tenants}
               rooms={rooms}
               properties={properties}
@@ -223,7 +213,7 @@ export default function App() {
           )}
 
           {activeTab === 'payments' && (
-            <PaymentsView 
+            <PaymentsView
               payments={payments}
               tenants={tenants}
               onRefresh={loadAllData}
@@ -234,14 +224,12 @@ export default function App() {
         </main>
       </div>
 
-      {/* Floating Notifications */}
-      <Notification 
-        notifications={notifications} 
-        onDismiss={dismissNotification} 
+      <Notification
+        notifications={notifications}
+        onDismiss={dismissNotification}
       />
 
-      {/* Confirmation Dialog */}
-      <ConfirmModal 
+      <ConfirmModal
         isOpen={confirmConfig.isOpen}
         title={confirmConfig.title}
         message={confirmConfig.message}

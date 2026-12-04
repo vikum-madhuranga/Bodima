@@ -115,19 +115,16 @@ function handle_post($pdo) {
         send_error('Gender must be specified as Male or Female');
     }
 
-    // Validate phone number format (Sri Lankan format: 10 digits starting with 07, or standard)
     if (!preg_match('/^0[0-9]{9}$/', $phone)) {
         send_error('Invalid phone number. Must be a 10-digit number (e.g. 0771234567)');
     }
 
-    // Check unique NIC / Reg No
     $dup_stmt = $pdo->prepare("SELECT tenant_id FROM tenants WHERE nic_or_reg_no = ?");
     $dup_stmt->execute([$nic_or_reg_no]);
     if ($dup_stmt->fetch()) {
         send_error("A tenant with NIC or Student Reg No '{$nic_or_reg_no}' already exists", 409);
     }
 
-    // STRICT OCCUPANCY & GENDER RESTRICTION CHECK
     $room_stmt = $pdo->prepare("
         SELECT r.capacity, 
                r.room_number,
@@ -145,7 +142,6 @@ function handle_post($pdo) {
         send_error('Selected room does not exist', 404);
     }
 
-    // Female tenant cannot rent a room in Boys hostel; Male tenant cannot choose Girls hostel
     if ($gender === 'Female' && $room_info['gender_type'] === 'Boys') {
         send_error("Gender Restriction: Female tenants cannot choose a Boys hostel ({$room_info['property_name']}).", 400);
     }
@@ -194,7 +190,6 @@ function handle_put($pdo) {
         send_error('Invalid phone number. Must be a 10-digit number (e.g. 0771234567)');
     }
 
-    // Verify tenant exists
     $t_stmt = $pdo->prepare("SELECT * FROM tenants WHERE tenant_id = ?");
     $t_stmt->execute([$tenant_id]);
     $current_tenant = $t_stmt->fetch();
@@ -202,14 +197,12 @@ function handle_put($pdo) {
         send_error('Tenant not found', 404);
     }
 
-    // Check unique NIC conflict
     $dup_stmt = $pdo->prepare("SELECT tenant_id FROM tenants WHERE nic_or_reg_no = ? AND tenant_id != ?");
     $dup_stmt->execute([$nic_or_reg_no, $tenant_id]);
     if ($dup_stmt->fetch()) {
         send_error("Another tenant already uses NIC / Reg No '{$nic_or_reg_no}'", 409);
     }
 
-    // Validate destination room, capacity and gender compatibility
     $room_stmt = $pdo->prepare("
         SELECT r.capacity, 
                r.room_number,
@@ -260,7 +253,6 @@ function handle_delete($pdo) {
         send_error('Valid tenant ID is required');
     }
 
-    // Check if payments exist (FK ON DELETE RESTRICT)
     $pay_check = $pdo->prepare("SELECT COUNT(*) AS total FROM monthly_payments WHERE tenant_id = ?");
     $pay_check->execute([$tenant_id]);
     $count = (int)$pay_check->fetchColumn();

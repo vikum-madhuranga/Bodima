@@ -99,14 +99,12 @@ function handle_post($pdo) {
         send_error('Monthly rent must be greater than or equal to 0');
     }
 
-    // Check if property exists
     $prop_stmt = $pdo->prepare("SELECT property_id FROM properties WHERE property_id = ?");
     $prop_stmt->execute([$property_id]);
     if (!$prop_stmt->fetch()) {
         send_error('Selected property does not exist', 404);
     }
 
-    // Check duplicate room_number in the same property
     $dup_stmt = $pdo->prepare("SELECT room_id FROM rooms WHERE property_id = ? AND room_number = ?");
     $dup_stmt->execute([$property_id, $room_number]);
     if ($dup_stmt->fetch()) {
@@ -146,7 +144,6 @@ function handle_put($pdo) {
         send_error('Monthly rent cannot be negative');
     }
 
-    // Check room exists
     $check_stmt = $pdo->prepare("SELECT * FROM rooms WHERE room_id = ?");
     $check_stmt->execute([$room_id]);
     $current_room = $check_stmt->fetch();
@@ -163,7 +160,6 @@ function handle_put($pdo) {
         send_error("Cannot reduce capacity to {$capacity}. Currently {$current_tenants} tenant(s) are assigned to this room.", 400);
     }
 
-    // Check duplicate room_number in property
     $dup_stmt = $pdo->prepare("SELECT room_id FROM rooms WHERE property_id = ? AND room_number = ? AND room_id != ?");
     $dup_stmt->execute([$property_id, $room_number, $room_id]);
     if ($dup_stmt->fetch()) {
@@ -192,7 +188,6 @@ function handle_delete($pdo) {
         send_error('Valid room ID is required');
     }
 
-    // Check if tenants are assigned (FK ON DELETE RESTRICT)
     $tenant_check = $pdo->prepare("SELECT COUNT(*) AS total FROM tenants WHERE room_id = ?");
     $tenant_check->execute([$room_id]);
     $count = (int)$tenant_check->fetchColumn();

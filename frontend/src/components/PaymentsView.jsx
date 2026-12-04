@@ -142,7 +142,6 @@ export default function PaymentsView({
 
   return (
     <div>
-      {/* Search & Filter Controls */}
       <div className="filter-bar">
         <div className="search-box">
           <Search size={16} className="search-icon" />
@@ -280,7 +279,6 @@ export default function PaymentsView({
         </div>
       )}
 
-      {/* PAYMENT MODAL */}
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

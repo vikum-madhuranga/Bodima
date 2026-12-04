@@ -10,13 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 try {
-    // 1. Total Owners
     $owners_count = (int)$pdo->query("SELECT COUNT(*) FROM owners")->fetchColumn();
 
-    // 2. Total Properties
     $properties_count = (int)$pdo->query("SELECT COUNT(*) FROM properties")->fetchColumn();
 
-    // 3. Total Rooms & Total Capacity
     $rooms_stats = $pdo->query("
         SELECT 
             COUNT(*) AS total_rooms,
@@ -26,13 +23,10 @@ try {
     $total_rooms = (int)$rooms_stats['total_rooms'];
     $total_capacity = (int)$rooms_stats['total_capacity'];
 
-    // 4. Total Active Tenants
     $total_tenants = (int)$pdo->query("SELECT COUNT(*) FROM tenants")->fetchColumn();
 
-    // 5. Vacant Beds
     $vacant_beds = max(0, $total_capacity - $total_tenants);
 
-    // 6. Monthly Revenue (Current Month and All-time)
     $current_month = date('Y-m');
     $revenue_stmt = $pdo->prepare("
         SELECT COALESCE(SUM(amount_paid), 0) 
@@ -46,14 +40,12 @@ try {
         SELECT COALESCE(SUM(amount_paid), 0) FROM monthly_payments
     ")->fetchColumn();
 
-    // 7. Payment status breakdown
     $payment_status_breakdown = $pdo->query("
         SELECT status, COUNT(*) AS count, COALESCE(SUM(amount_paid), 0) AS total_amount
         FROM monthly_payments
         GROUP BY status
     ")->fetchAll();
 
-    // 8. Recent 5 Payments
     $recent_payments = $pdo->query("
         SELECT 
             mp.payment_id,
@@ -72,7 +64,6 @@ try {
         LIMIT 6
     ")->fetchAll();
 
-    // 9. Property summary with occupancy
     $property_occupancies = $pdo->query("
         SELECT 
             p.property_id,

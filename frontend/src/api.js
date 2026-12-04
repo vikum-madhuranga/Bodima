@@ -43,17 +43,14 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
-  // Dashboard
   getDashboard: () => request('dashboard.php'),
 
-  // Owners
   getOwners: () => request('owners.php'),
   getOwner: (id) => request(`owners.php?id=${id}`),
   createOwner: (data) => request('owners.php', { method: 'POST', body: JSON.stringify(data) }),
   updateOwner: (data) => request('owners.php', { method: 'PUT', body: JSON.stringify(data) }),
   deleteOwner: (id) => request(`owners.php?id=${id}`, { method: 'DELETE' }),
 
-  // Properties
   getProperties: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return request(`properties.php${query ? '?' + query : ''}`);
@@ -63,7 +60,6 @@ export const api = {
   updateProperty: (data) => request('properties.php', { method: 'PUT', body: JSON.stringify(data) }),
   deleteProperty: (id) => request(`properties.php?id=${id}`, { method: 'DELETE' }),
 
-  // Rooms
   getRooms: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return request(`rooms.php${query ? '?' + query : ''}`);
@@ -73,7 +69,6 @@ export const api = {
   updateRoom: (data) => request('rooms.php', { method: 'PUT', body: JSON.stringify(data) }),
   deleteRoom: (id) => request(`rooms.php?id=${id}`, { method: 'DELETE' }),
 
-  // Tenants
   getTenants: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return request(`tenants.php${query ? '?' + query : ''}`);
@@ -83,7 +78,6 @@ export const api = {
   updateTenant: (data) => request('tenants.php', { method: 'PUT', body: JSON.stringify(data) }),
   deleteTenant: (id) => request(`tenants.php?id=${id}`, { method: 'DELETE' }),
 
-  // Monthly Payments
   getPayments: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return request(`payments.php${query ? '?' + query : ''}`);

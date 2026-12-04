@@ -11,7 +11,8 @@ import {
   DoorOpen, 
   X,
   CreditCard,
-  CheckCircle2
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react';
 import { api } from '../api';
 
@@ -24,6 +25,7 @@ export default function TenantsView({
   confirm 
 }) {
   const [search, setSearch] = useState('');
+  const [expandedProps, setExpandedProps] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTenant, setEditingTenant] = useState(null);
 
@@ -43,7 +45,6 @@ export default function TenantsView({
     }
 
     const defaultGender = 'Male';
-    // Find the first room with available capacity matching default gender (Boys)
     const availableRoom = rooms.find((r) => Number(r.vacant_beds) > 0 && r.gender_type === 'Boys') ||
                           rooms.find((r) => Number(r.vacant_beds) > 0) ||
                           rooms[0];
@@ -109,14 +110,12 @@ export default function TenantsView({
   const handleSave = async (e) => {
     e.preventDefault();
 
-    // Validate Sri Lankan 10-digit phone
     const phoneClean = form.phone.trim();
     if (!/^0[0-9]{9}$/.test(phoneClean)) {
       notify('Phone number must be a valid 10-digit number (e.g. 0771234567 or 0714567890)', 'error');
       return;
     }
 
-    // Strict gender vs hostel validation
     const selectedRoom = rooms.find((r) => Number(r.room_id) === Number(form.room_id));
     if (selectedRoom) {
       if (form.gender === 'Female' && selectedRoom.gender_type === 'Boys') {
@@ -168,7 +167,6 @@ export default function TenantsView({
     });
   };
 
-  // Filter tenants by search query
   const filteredTenants = tenants.filter((t) => {
     const q = search.toLowerCase();
     return (
@@ -180,9 +178,36 @@ export default function TenantsView({
     );
   });
 
+  const propertyGroups = Object.values(
+    filteredTenants.reduce((acc, tenant) => {
+      const propId = String(tenant.property_id || tenant.property_name);
+      if (!acc[propId]) {
+        acc[propId] = {
+          property_id: propId,
+          property_name: tenant.property_name,
+          gender_type: tenant.gender_type || 'Boys',
+          owner_name: tenant.owner_name || '',
+          tenants: [],
+          roomIds: new Set(),
+          totalPayments: 0,
+        };
+      }
+      acc[propId].tenants.push(tenant);
+      acc[propId].roomIds.add(tenant.room_id);
+      acc[propId].totalPayments += Number(tenant.total_payments_count) || 0;
+      return acc;
+    }, {})
+  );
+
+  const togglePropertyExpand = (propId) => {
+    setExpandedProps((prev) => ({
+      ...prev,
+      [propId]: !prev[propId],
+    }));
+  };
+
   return (
     <div>
-      {/* Top Search & Action Bar */}
       <div className="filter-bar">
         <div className="search-box">
           <Search size={16} className="search-icon" />
@@ -216,7 +241,7 @@ export default function TenantsView({
           <table>
             <thead>
               <tr>
-                <th>Tenant Details</th>
+                <th>Property / Tenant Details</th>
                 <th>NIC / Reg No</th>
                 <th>Contact</th>
                 <th>Boarding Room</th>
@@ -226,80 +251,172 @@ export default function TenantsView({
               </tr>
             </thead>
             <tbody>
-              {filteredTenants.map((t) => (
-                <tr key={t.tenant_id}>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.full_name}</span>
-                      <span className={`badge badge-gender-${(t.gender || 'male').toLowerCase()}`}>
-                        {t.gender || 'Male'}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      ID: #{t.tenant_id}
-                    </div>
-                  </td>
-                  <td>
-                    <span style={{ fontFamily: 'monospace', color: 'var(--text-primary)', background: '#F1F5F9', padding: '3px 8px', borderRadius: '6px', border: '1px solid #CBD5E1' }}>
-                      {t.nic_or_reg_no}
-                    </span>
-                  </td>
-                  <td>
-                    <a 
-                      href={`tel:${t.phone}`} 
-                      style={{ color: '#059669', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
+              {propertyGroups.map((group) => {
+                const isExpanded = search.trim() !== '' || !!expandedProps[group.property_id];
+
+                return (
+                  <React.Fragment key={group.property_id}>
+                    <tr
+                      onClick={() => togglePropertyExpand(group.property_id)}
+                      style={{
+                        background: '#F8FAFC',
+                        cursor: 'pointer',
+                        userSelect: 'none'
+                      }}
                     >
-                      <Phone size={13} /> {t.phone}
-                    </a>
-                  </td>
-                  <td>
-                    <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
-                      {t.room_number}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      {t.property_name} ({t.gender_type})
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-silver)' }}>
-                      <Calendar size={13} style={{ color: 'var(--text-muted)' }} />
-                      {t.check_in_date}
-                    </div>
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <CreditCard size={13} style={{ color: 'var(--accent-emerald)' }} />
-                      <span style={{ fontSize: '0.82rem', color: 'var(--text-silver)' }}>
-                        {t.total_payments_count || 0} log(s)
-                      </span>
-                    </div>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'inline-flex', gap: '6px' }}>
-                      <button 
-                        className="btn-icon edit" 
-                        title="Edit Tenant"
-                        onClick={() => handleOpenEdit(t)}
-                      >
-                        <Edit2 size={14} />
-                      </button>
-                      <button 
-                        className="btn-icon delete" 
-                        title="Remove Tenant"
-                        onClick={() => handleDelete(t)}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            aria-label={isExpanded ? `Collapse ${group.property_name}` : `Expand ${group.property_name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              togglePropertyExpand(group.property_id);
+                            }}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '26px',
+                              height: '26px',
+                              borderRadius: '6px',
+                              border: '1px solid #CBD5E1',
+                              background: '#FFFFFF',
+                              color: '#475569',
+                              cursor: 'pointer',
+                              flexShrink: 0
+                            }}
+                          >
+                            {isExpanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                          </button>
+                          <Building2 size={17} style={{ color: '#059669', flexShrink: 0 }} />
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
+                                {group.property_name}
+                              </span>
+                              <span style={{
+                                fontSize: '0.74rem',
+                                fontWeight: 600,
+                                color: '#475569',
+                                background: '#E2E8F0',
+                                padding: '2px 8px',
+                                borderRadius: '9999px'
+                              }}>
+                                {group.tenants.length} {group.tenants.length === 1 ? 'Tenant' : 'Tenants'}
+                              </span>
+                            </div>
+                            {group.owner_name && (
+                              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                Owner: {group.owner_name}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`badge badge-gender-${group.gender_type.toLowerCase()}`} style={{ fontSize: '0.74rem', padding: '3px 10px' }}>
+                          {group.gender_type} Hostel
+                        </span>
+                      </td>
+                      <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>—</td>
+                      <td>
+                        <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                          {group.roomIds.size} {group.roomIds.size === 1 ? 'Room' : 'Rooms'}
+                        </span>
+                      </td>
+                      <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>—</td>
+                      <td>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--text-silver)', fontWeight: 500 }}>
+                          {group.totalPayments} log(s) total
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                        {isExpanded ? 'Click to collapse' : 'Click to expand'}
+                      </td>
+                    </tr>
+
+                    {isExpanded && group.tenants.map((t) => (
+                      <tr key={t.tenant_id} style={{ background: '#FFFFFF' }}>
+                        <td>
+                          <div style={{
+                            marginLeft: '12px',
+                            paddingLeft: '18px',
+                            borderLeft: '2px solid #CBD5E1'
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.full_name}</span>
+                              <span className={`badge badge-gender-${(t.gender || 'male').toLowerCase()}`}>
+                                {t.gender || 'Male'}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                              ID: #{t.tenant_id}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span style={{ fontFamily: 'monospace', color: 'var(--text-primary)', background: '#F1F5F9', padding: '3px 8px', borderRadius: '6px', border: '1px solid #CBD5E1' }}>
+                            {t.nic_or_reg_no}
+                          </span>
+                        </td>
+                        <td>
+                          <a 
+                            href={`tel:${t.phone}`} 
+                            style={{ color: '#059669', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <Phone size={13} /> {t.phone}
+                          </a>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500, color: 'var(--text-primary)' }}>
+                            <DoorOpen size={14} style={{ color: '#059669', flexShrink: 0 }} />
+                            <span>{t.room_number}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-silver)' }}>
+                            <Calendar size={13} style={{ color: 'var(--text-muted)' }} />
+                            {t.check_in_date}
+                          </div>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <CreditCard size={13} style={{ color: 'var(--accent-emerald)' }} />
+                            <span style={{ fontSize: '0.82rem', color: 'var(--text-silver)' }}>
+                              {t.total_payments_count || 0} log(s)
+                            </span>
+                          </div>
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                            <button 
+                              className="btn-icon edit" 
+                              title="Edit Tenant"
+                              onClick={() => handleOpenEdit(t)}
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button 
+                              className="btn-icon delete" 
+                              title="Remove Tenant"
+                              onClick={() => handleDelete(t)}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
 
-      {/* TENANT MODAL */}
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -323,7 +440,6 @@ export default function TenantsView({
                   />
                 </div>
 
-                {/* TENANT GENDER SELECTION (MALE / FEMALE) */}
                 <div className="form-group">
                   <label>Tenant Gender <span className="required">*</span></label>
                   <div style={{ display: 'flex', gap: '20px', marginTop: '6px' }}>
@@ -382,7 +498,6 @@ export default function TenantsView({
                   </small>
                 </div>
 
-                {/* ROOM SELECTION WITH STRICT GENDER RESTRICTION & CAPACITY */}
                 <div className="form-group">
                   <label>Assign Boarding Room <span className="required">*</span></label>
                   <select 

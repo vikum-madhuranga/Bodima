@@ -101,7 +101,6 @@ function handle_post($pdo) {
         send_error('gender_type must be Boys or Girls');
     }
 
-    // Verify owner exists
     $owner_stmt = $pdo->prepare("SELECT owner_id FROM owners WHERE owner_id = ?");
     $owner_stmt->execute([$owner_id]);
     if (!$owner_stmt->fetch()) {
@@ -140,14 +139,12 @@ function handle_put($pdo) {
         send_error('gender_type must be Boys or Girls');
     }
 
-    // Verify property exists
     $check_stmt = $pdo->prepare("SELECT property_id FROM properties WHERE property_id = ?");
     $check_stmt->execute([$property_id]);
     if (!$check_stmt->fetch()) {
         send_error('Property not found', 404);
     }
 
-    // Verify owner exists
     $owner_stmt = $pdo->prepare("SELECT owner_id FROM owners WHERE owner_id = ?");
     $owner_stmt->execute([$owner_id]);
     if (!$owner_stmt->fetch()) {
@@ -176,7 +173,6 @@ function handle_delete($pdo) {
         send_error('Valid property ID is required');
     }
 
-    // Check if property has rooms (FK ON DELETE RESTRICT)
     $room_check = $pdo->prepare("SELECT COUNT(*) AS total FROM rooms WHERE property_id = ?");
     $room_check->execute([$property_id]);
     $count = (int)$room_check->fetchColumn();

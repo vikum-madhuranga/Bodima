@@ -4,16 +4,13 @@
  * Bodima Finder & Tenant Manager (ICT 2308)
  */
 
-// Enable error reporting during development (in production, log to file)
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
-// Set Global CORS Headers to allow Vite frontend to access API
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
 
-// Handle preflight OPTIONS requests immediately
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
@@ -21,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 header("Content-Type: application/json; charset=UTF-8");
 
-// Database credentials for WampServer MySQL default setup
 $db_host = '127.0.0.1';
 $db_name = 'bodima_db';
 $db_user = 'root';

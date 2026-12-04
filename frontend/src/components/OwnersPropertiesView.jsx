@@ -23,7 +23,6 @@ export default function OwnersPropertiesView({
   const [activeSubTab, setActiveSubTab] = useState('properties');
   const [genderFilter, setGenderFilter] = useState('All');
 
-  // Property Modal State
   const [isPropModalOpen, setIsPropModalOpen] = useState(false);
   const [editingProperty, setEditingProperty] = useState(null);
   const [propForm, setPropForm] = useState({
@@ -34,7 +33,6 @@ export default function OwnersPropertiesView({
     utility_notes: ''
   });
 
-  // Owner Modal State
   const [isOwnerModalOpen, setIsOwnerModalOpen] = useState(false);
   const [editingOwner, setEditingOwner] = useState(null);
   const [ownerForm, setOwnerForm] = useState({
@@ -43,7 +41,6 @@ export default function OwnersPropertiesView({
     nic_number: ''
   });
 
-  // --- Property Handlers ---
   const handleOpenAddProperty = () => {
     if (owners.length === 0) {
       notify('Please register at least one owner/landlord first before creating a property.', 'error');
@@ -110,7 +107,6 @@ export default function OwnersPropertiesView({
     });
   };
 
-  // --- Owner Handlers ---
   const handleOpenAddOwner = () => {
     setEditingOwner(null);
     setOwnerForm({
@@ -173,7 +169,6 @@ export default function OwnersPropertiesView({
     });
   };
 
-  // Filter properties
   const filteredProperties = properties.filter((p) => {
     if (genderFilter === 'All') return true;
     return p.gender_type === genderFilter;
@@ -181,7 +176,6 @@ export default function OwnersPropertiesView({
 
   return (
     <div>
-      {/* Sub tabs header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div style={{ display: 'flex', gap: '8px', background: 'var(--bg-card-subtle)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
           <button 
@@ -228,7 +222,6 @@ export default function OwnersPropertiesView({
         )}
       </div>
 
-      {/* PROPERTIES SUB-TAB */}
       {activeSubTab === 'properties' && (
         <div>
           {filteredProperties.length === 0 ? (
@@ -241,94 +234,106 @@ export default function OwnersPropertiesView({
               </button>
             </div>
           ) : (
-            <div className="cards-grid">
-              {filteredProperties.map((p) => {
-                const totalCap = Number(p.total_capacity) || 0;
-                const occ = Number(p.occupied_beds) || 0;
-                const percent = totalCap > 0 ? Math.min(100, Math.round((occ / totalCap) * 100)) : 0;
-                const isFull = totalCap > 0 && occ >= totalCap;
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Address</th>
+                    <th>Landlord / Owner</th>
+                    <th>Utility & Amenities Notes</th>
+                    <th>Rooms & Occupancy</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredProperties.map((p) => {
+                    const totalCap = Number(p.total_capacity) || 0;
+                    const occ = Number(p.occupied_beds) || 0;
+                    const percent = totalCap > 0 ? Math.min(100, Math.round((occ / totalCap) * 100)) : 0;
+                    const isFull = totalCap > 0 && occ >= totalCap;
 
-                return (
-                  <div key={p.property_id} className="glass-card property-card">
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                        <div>
-                          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                    return (
+                      <tr key={p.property_id}>
+                        <td>
+                          <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
                             {p.property_name}
-                          </h3>
-                          <span className={`badge badge-gender-${p.gender_type.toLowerCase()}`}>
+                          </div>
+                          <span className={`badge badge-gender-${p.gender_type.toLowerCase()}`} style={{ fontSize: '0.72rem', padding: '3px 10px' }}>
                             {p.gender_type}
                           </span>
-                        </div>
-                        <div style={{ display: 'flex', gap: '6px' }}>
-                          <button 
-                            className="btn-icon edit" 
-                            title="Edit Property"
-                            onClick={() => handleOpenEditProperty(p)}
-                          >
-                            <Edit2 size={15} />
-                          </button>
-                          <button 
-                            className="btn-icon delete" 
-                            title="Delete Property"
-                            onClick={() => handleDeleteProperty(p)}
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-silver)', fontSize: '0.85rem', marginBottom: '8px' }}>
-                        <MapPin size={15} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
-                        <span>{p.address}</span>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: '14px' }}>
-                        <UserCheck size={14} style={{ flexShrink: 0 }} />
-                        <span>Owner: <strong style={{ color: 'var(--text-primary)' }}>{p.owner_name}</strong> ({p.owner_phone})</span>
-                      </div>
-
-                      {p.utility_notes && (
-                        <div style={{ 
-                          fontSize: '0.82rem', 
-                          color: 'var(--text-secondary)', 
-                          background: 'var(--bg-card-subtle)', 
-                          padding: '12px', 
-                          borderRadius: '10px',
-                          border: '1px solid var(--border-subtle)',
-                          marginBottom: '16px'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-emerald-light)', marginBottom: '5px', fontSize: '0.76rem', fontWeight: 600 }}>
-                            <FileText size={13} /> Utility & Amenities Notes:
+                        </td>
+                        <td style={{ maxWidth: '220px' }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: 'var(--text-silver)', fontSize: '0.84rem' }}>
+                            <MapPin size={14} style={{ color: 'var(--accent-emerald)', flexShrink: 0, marginTop: '3px' }} />
+                            <span>{p.address}</span>
                           </div>
-                          {p.utility_notes}
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '10px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '6px' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>{p.total_rooms} Rooms Available</span>
-                        <span className={`occupancy-badge ${isFull ? 'full' : percent > 50 ? 'part' : 'vacant'}`}>
-                          {occ} / {totalCap} Beds ({percent}%)
-                        </span>
-                      </div>
-                      <div className="meter-container">
-                        <div 
-                          className={`meter-bar ${isFull ? 'full' : percent > 50 ? 'mid' : 'low'}`}
-                          style={{ width: `${percent}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                        </td>
+                        <td>
+                          <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.88rem', marginBottom: '2px' }}>
+                            {p.owner_name}
+                          </div>
+                          <a 
+                            href={`tel:${p.owner_phone}`} 
+                            style={{ color: '#059669', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem' }}
+                          >
+                            <Phone size={12} /> {p.owner_phone}
+                          </a>
+                        </td>
+                        <td style={{ maxWidth: '240px' }}>
+                          {p.utility_notes ? (
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                              <FileText size={13} style={{ color: 'var(--accent-emerald)', flexShrink: 0, marginTop: '3px' }} />
+                              <span>{p.utility_notes}</span>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>No notes added</span>
+                          )}
+                        </td>
+                        <td style={{ minWidth: '190px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                              {p.total_rooms} Room(s)
+                            </span>
+                            <span className={`occupancy-badge ${isFull ? 'full' : percent > 50 ? 'part' : 'vacant'}`} style={{ fontSize: '0.74rem', padding: '3px 9px' }}>
+                              {occ} / {totalCap} Beds ({percent}%)
+                            </span>
+                          </div>
+                          <div className="meter-container" style={{ marginTop: 0 }}>
+                            <div 
+                              className={`meter-bar ${isFull ? 'full' : percent > 50 ? 'mid' : 'low'}`}
+                              style={{ width: `${percent}%` }}
+                            />
+                          </div>
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <div style={{ display: 'inline-flex', gap: '6px' }}>
+                            <button 
+                              className="btn-icon edit" 
+                              title="Edit Property"
+                              onClick={() => handleOpenEditProperty(p)}
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button 
+                              className="btn-icon delete" 
+                              title="Delete Property"
+                              onClick={() => handleDeleteProperty(p)}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
       )}
 
-      {/* OWNERS SUB-TAB */}
       {activeSubTab === 'owners' && (
         <div>
           {owners.length === 0 ? (
@@ -394,7 +399,6 @@ export default function OwnersPropertiesView({
         </div>
       )}
 
-      {/* PROPERTY MODAL */}
       {isPropModalOpen && (
         <div className="modal-overlay" onClick={() => setIsPropModalOpen(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -481,7 +485,6 @@ export default function OwnersPropertiesView({
         </div>
       )}
 
-      {/* OWNER MODAL */}
       {isOwnerModalOpen && (
         <div className="modal-overlay" onClick={() => setIsOwnerModalOpen(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
