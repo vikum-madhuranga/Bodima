@@ -24,7 +24,7 @@ export default function Sidebar({ activeTab, setActiveTab, counts = {} }) {
           <Layers size={22} />
         </div>
         <div className="brand-text">
-          <h1>Bodima</h1>
+          <h1 lang="si">බෝඩිම</h1>
           <span>Finder & Tenant Manager</span>
         </div>
       </div>
@@ -48,11 +48,6 @@ export default function Sidebar({ activeTab, setActiveTab, counts = {} }) {
           );
         })}
       </ul>
-
-      <div className="sidebar-footer">
-        <strong>ICT 2308 Database Systems</strong>
-        <span>Rajarata University Demo</span>
-      </div>
     </aside>
   );
 }

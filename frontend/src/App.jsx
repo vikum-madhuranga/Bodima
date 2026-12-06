@@ -108,7 +108,7 @@ export default function App() {
       case 'payments':
         return { title: 'Rent Payments', subtitle: 'Monthly rent collection logs and payment history' };
       default:
-        return { title: 'Bodima System', subtitle: 'University Accommodation Manager' };
+        return { title: 'බෝඩිම System', subtitle: 'University Accommodation Manager' };
     }
   };
 
